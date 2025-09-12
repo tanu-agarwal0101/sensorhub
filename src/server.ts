@@ -1,6 +1,8 @@
 import express, { Request, Response, NextFunction }  from "express";
 import cors from "cors";
-import { telemetryRoutes, billingRoutes } from "./routes/index";
+import { telemetryRoutes, billingRoutes, mockRoutes, relayRoutes } from "./routes/index";
+import { requestId } from "./middlewares/requestId";
+import { errorHandler } from "./middlewares/errorHandler";
 
 
 const app = express();
@@ -8,7 +10,8 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
-
+app.use(requestId);
+app.use(errorHandler);
 app.get("/", (_req: Request, res: Response) => {
   res.send("Hello, World!");
 });
@@ -24,6 +27,8 @@ app.get("/ready", (_req: Request, res: Response) => {
 
 app.use("/telemetry", telemetryRoutes)
 app.use("/billing", billingRoutes)
+app.use("/relay", relayRoutes)
+app.use("/mock", mockRoutes)
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err.stack);
