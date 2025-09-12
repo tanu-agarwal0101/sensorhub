@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction }  from "express";
 import cors from "cors";
+import { telemetryRoutes } from "./routes";
 
 
 const app = express();
@@ -20,6 +21,8 @@ app.get("/ready", (_req: Request, res: Response) => {
   res.status(200).send({"status": "READY"});
 });
 
+
+app.use("/telemetry", telemetryRoutes)
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err.stack);
