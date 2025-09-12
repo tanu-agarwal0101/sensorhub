@@ -19,7 +19,7 @@ async function main() {
         data: {
             id: "client1",
             name: "Client 1",
-            apiKey: "client_key_xyz",
+            apiKey: "client_key_abc",
         }
     });
 
