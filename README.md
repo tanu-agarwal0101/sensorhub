@@ -78,7 +78,7 @@ npm test
 ```
 
 Tests cover:
-
+```
 Idempotency for telemetry pings
 
 Retry logic for relay publishes
@@ -102,6 +102,7 @@ GET /health
 GET /ready
 
 Notes / Improvements
+```
 
 The relay service retries 5xx responses using a simple backoff.
 
