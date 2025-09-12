@@ -104,7 +104,7 @@ GET /ready
 Notes / Improvements
 ```
 
-The relay service retries 5xx responses using a simple backoff.
+The relay service retries 3 times responses using an exponential backoff.
 
 Rate limiting is implemented in-memory for simplicity; can be replaced with Redis for distributed setup.
 
@@ -128,11 +128,14 @@ src/
   controllers/        # API route handlers
   routes/             # Express route definitions
   utils/              # Helper functions (asyncHandler, prismaClient, rateLimiter)
+  app.ts
   server.ts           # Entry point
+  seed.ts
 tests/                # Jest test cases
 prisma/               # Prisma schema and migrations
 .env.example
 package.json
+tsconfig.json
 README.md
 ```
 
