@@ -1,15 +1,26 @@
 import { Request, Response, NextFunction } from "express";
+import { prisma } from "../utils/prismaClient";
 
-const CLIENT_API_KEYS = new Set([
-  "api-key-1",
-  "api-key-2",
-]);
+export const apiKeyAuth = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const apiKey = req.header("x-api-key");
+    if (!apiKey) {
+      return res.status(401).send("missing API key");
+    }
 
+    const client = await prisma.client.findUnique({
+      where: { apiKey }
+    })
 
-export function apiKeyAuth(req: Request, res: Response, next: NextFunction) {
-  const apiKey = req.header("x-api-key");
-  if (!apiKey || !CLIENT_API_KEYS.has(apiKey)) {
-    return res.status(401).send("Invalid or missing API key");
+    if (!client || client.status !== "active") {
+      return res.status(401).send("Invalid API key or inactive client");
+    }
+
+    (req as any).client = client;
+    next();
+  } catch (error) {
+    console.error("API key authentication error:", error);
+    return res.status(500).send("Internal Server Error");
   }
-  next();
 }
+
