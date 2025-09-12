@@ -114,7 +114,6 @@ Better logging and metrics can be added for production observability.
 
 Mock endpoints (/mock-pay/charge, /mock-relay/receive) are used for testing purposes.
 
-Any gaps or additional features noticed can be implemented later (e.g., authentication enhancements, more robust subscription handling, or persistent logs).
 
 Environment Variables Example (.env.example)
 ```
