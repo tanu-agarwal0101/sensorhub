@@ -84,13 +84,13 @@ Idempotency for telemetry pings
 Retry logic for relay publishes
 
 Subscription expiry and validation
-
+```
 Postman / API Testing
 
 Import the provided Postman collection SensorHub.postman_collection.json to test endpoints.
 
 Endpoints include:
-
+```
 POST /telemetry/ping
 
 POST /billing/subscribe
