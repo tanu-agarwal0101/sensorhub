@@ -12,6 +12,15 @@ const subscribe = asyncHandler(async (req: Request, res: Response) => {
     if (!deviceId || !typeId || !provider) {
         return res.status(400).json({ message: "Missing required fields" });
     }
+    
+    const device = await prisma.device.findUnique({
+        where: { id: deviceId }
+    });
+    
+    if (!device || device.status !== "active") {
+        return res.status(400).json({ message: "Device not found or inactive" });
+    }
+    
     const amount = typeId === "premium" ? 499 : 299;
     const paymentSuccess = await processPayment(amount);
 

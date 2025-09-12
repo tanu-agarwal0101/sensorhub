@@ -9,15 +9,17 @@ interface TelemetryBody {
   metric: string;
   value: number | string;
   status: string;
-  timestamp: string; 
+  timestamp?: string; 
+  ts?: string;
   eventId: string;
   data?: Record<string, any>;
 }
 
 const pingTelemetry = asyncHandler(
     async (req: Request, res: Response, next: NextFunction) => {
-        const { deviceId, metric, value, status, timestamp, eventId } = req.body as TelemetryBody;
-        if (!deviceId || !metric || value === undefined || !status || !timestamp || !eventId) {
+        const { deviceId, metric, value, status, timestamp, ts, eventId } = req.body as TelemetryBody;
+        const timestampValue = timestamp || ts;
+        if (!deviceId || !metric || value === undefined || !status || !timestampValue || !eventId) {
             return res.status(400).send({ error: "Missing required fields" });
         }
 
@@ -32,7 +34,7 @@ const pingTelemetry = asyncHandler(
             where: { id: deviceId }
         });
         if(!device || device.status !== "active"){
-            return res.status(404).send({ error: "Device not found" });
+            return res.status(400).send({ error: "Device not found or inactive" });
         }
         const telemetry = await prisma.telemetry.create({
           data: {
@@ -41,14 +43,14 @@ const pingTelemetry = asyncHandler(
             value: typeof value === "string" ? parseFloat(value) : value,
             status,
             eventId,
-            timestamp: new Date(timestamp),
+            timestamp: new Date(timestampValue),
             data: {},
           },
         });
 
         await prisma.device.update({
             where: { id: deviceId },
-            data: {}
+            data: { lastPingAt: new Date() }
         });
         res.status(201).json({ message: "Telemetry recorded", telemetry });
     }
