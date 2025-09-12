@@ -3,3 +3,24 @@ node_modules
 .env
 
 /src/generated/prisma
+
+dist/
+build/
+.next/
+out
+
+
+
+# SQLite database file
+dev.db
+*.db-journal
+
+# Prisma generated files
+prisma/migrations/
+prisma/dev.db
+
+# Jest coverage
+coverage/
+
+# Temporary files
+*.tmp

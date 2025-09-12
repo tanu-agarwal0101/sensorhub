@@ -6,10 +6,69 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
+}
+
+model Device {
+  id        String @id @default(cuid())
+  name      String
+  status    String @default("inactive")
+  lastPingAt DateTime?
+  snapshot  Json?
+  telemetry Telemetry[]
+  subscriptions Subscription[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Telemetry {
+  id        String @id @default(cuid())
+  deviceId  String
+  metric String
+  value     Float
+  status    String
+  eventId String @unique
+  device    Device @relation(fields: [deviceId], references: [id])
+  timestamp DateTime 
+  data     Json
+}
+
+model Subscription {
+  id        String @id @default(cuid())
+  deviceId  String
+  typeId    String
+  startDate DateTime
+  endDate   DateTime
+  provider  String
+  status    String
+  device    Device @relation(fields: [deviceId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model Client {
+  id        String @id @default(cuid())
+  name      String
+  apiKey    String @unique
+  status    String @default("active")
+  relayLogs RelayLog[]
+  createdAt DateTime @default(now())
+}
+
+model RelayLog {
+  id        String @id @default(cuid())
+  clientId  String
+  requestId String @unique
+  message   String
+  level     String
+  status    String
+  metaData Json?
+  retries  Int @default(0)
+  timestamp DateTime @default(now())
+  client    Client @relation(fields: [clientId], references: [id])
 }
